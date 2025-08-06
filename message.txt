@@ -1,0 +1,198 @@
+ // פונקציה לשמירה ב-localStorage
+/*function saveToStorage(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+// פונקציה לקריאה מ-localStorage
+function loadFromStorage(key) {
+  return JSON.parse(localStorage.getItem(key)) || [];
+}
+
+// פונקציה לבדיקה אם מוצר כבר קיים
+function isProductInList(list, sku) {
+  return list.some(item => item.sku === sku);
+}
+
+
+
+const heartBtn = document.querySelector(".heart");
+heartBtn.addEventListener("click", () => {
+  let favorites = loadFromStorage("favorites");
+  const exists = isProductInList(favorites, product.sku);
+
+  if (!exists) {
+    favorites.push({ sku: product.sku, name: product.name, image: product.mainImage });
+    heartIcon.classList.add("active");
+  } else {
+    favorites = favorites.filter(item => item.sku !== product.sku);
+    heartIcon.classList.remove("active");
+  }
+
+  saveToStorage("favorites", favorites);
+});
+
+
+
+let favorites = loadFromStorage("favorites");
+
+if (isProductInList(favorites, product.sku)) {
+  heartIcon.classList.add("active");
+}
+
+heartBtn.addEventListener("click", () => {
+  let favorites = loadFromStorage("favorites");
+  const exists = isProductInList(favorites, product.sku);
+
+  if (!exists) {
+    favorites.push({ sku: product.sku, name: product.name, image: product.mainImage });
+    heartIcon.classList.add("active");
+  } else {
+    favorites = favorites.filter(item => item.sku !== product.sku);
+    heartIcon.classList.remove("active");
+  }
+
+  saveToStorage("favorites", favorites);
+});
+
+
+
+const cartBtn = document.createElement("button");
+cartBtn.className = "cart";
+const cartIcon = document.createElement("i");
+cartIcon.className = "fa fa-shopping-cart";
+cartBtn.appendChild(cartIcon);
+
+cartBtn.addEventListener("click", () => {
+  const quantity = 1;
+  let cart = loadFromStorage("cart");
+
+  const existing = cart.find(item => item.sku === product.sku);
+  if (existing) {
+    existing.quantity += quantity;
+  } else {
+    cart.push({
+      sku: product.sku,
+      name: product.name,
+      price: product.price.sale,
+      quantity,
+      image: product.mainImage
+    });
+  }
+
+  saveToStorage("cart", cart);
+  alert("המוצר נוסף לעגלה!");
+});
+const cartBtn = document.createElement("button");
+cartBtn.className = "cart";
+const cartIcon = document.createElement("i");
+cartIcon.className = "fa fa-shopping-cart";
+cartBtn.appendChild(cartIcon);
+
+cartBtn.addEventListener("click", () => {
+  const quantity = 1;
+  let cart = loadFromStorage("cart");
+
+  const existing = cart.find(item => item.sku === product.sku);
+  if (existing) {
+    existing.quantity += quantity;
+  } else {
+    cart.push({
+      sku: product.sku,
+      name: product.name,
+      price: product.price.sale,
+      quantity,
+      image: product.mainImage
+    });
+  }
+
+  saveToStorage("cart", cart);
+  alert("המוצר נוסף לעגלה!");
+});
+*/
+
+// טוען מועדפים מה-localStorage
+function loadFromStorage(key) {
+  return JSON.parse(localStorage.getItem(key)) || [];
+}
+
+// שומר ל-localStorage
+function saveToStorage(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+// מחשב סה"כ
+function calculateTotal(price, quantity) {
+  return price * quantity;
+}
+
+// מציג את המועדפים בדף
+function renderFavorites() {
+  const favorites = loadFromStorage("favorites");
+  const tbody = document.querySelector("tbody");
+  tbody.innerHTML = "";
+
+  /*favorites.forEach(item => {
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td><button class="remove"><i class="fa-regular fa-trash-can"></i></button></td>
+      <td><img src="${item.image}" width="70" height="70"></td>
+      <td><p class="title">${item.name}</p></td>
+      <td class="price">₪ ${item.price}</td>
+      <td class="count">
+        <button class="plus">+</button>
+        <input type="number" min="1" value="${item.quantity || 1}">
+        <button class="minus">-</button>
+      </td>
+      <td class="sum">₪ ${calculateTotal(item.price, item.quantity || 1)}</td>
+    `;
+
+    // כפתור הסרה
+    tr.querySelector(".remove").addEventListener("click", () => {
+      const updated = favorites.filter(fav => fav.sku !== item.sku);
+      saveToStorage("favorites", updated);
+      renderFavorites();
+    });*/
+
+    let total = 0;
+
+    favorites.forEach(product => {
+    const price = Number(product.price); // ודא שזה מספר
+    if (!isNaN(price)) {
+        total += price;
+    }
+
+    // הוספה לדף:
+    document.body.innerHTML += `
+        <div class="card">
+        <img src="${product.img}" alt="${product.name}">
+        <h3>${product.name}</h3>
+        <p>מחיר: ₪${price.toFixed(2)}</p>
+        </div>
+    `;
+    });
+
+document.body.innerHTML += `<h2>סה"כ: ₪${total.toFixed(2)}</h2>`;
+
+
+    // כפתור +/-
+    const input = tr.querySelector("input");
+    const sumCell = tr.querySelector(".sum");
+
+    tr.querySelector(".plus").addEventListener("click", () => {
+      input.value = Number(input.value) + 1;
+      sumCell.textContent = `₪ ${calculateTotal(item.price, input.value)}`;
+    });
+
+    tr.querySelector(".minus").addEventListener("click", () => {
+      if (input.value > 1) {
+        input.value = Number(input.value) - 1;
+        sumCell.textContent = `₪ ${calculateTotal(item.price, input.value)}`;
+      }
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+renderFavorites();
